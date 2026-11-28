@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caption AI — Akbar AI Lab | Generator Caption Media Sosial UMKM</title>
+<style>
+  :root{
+    --bg:#0f1117; --card:#171a23; --card2:#1e2230; --line:#2a2f3f;
+    --text:#e8eaf0; --muted:#9aa1b3; --accent:#4f7cff; --accent2:#7c5cff;
+    --green:#2ecc71; --amber:#f5b041; --pink:#ff5c8a; --cyan:#22c1dc; --red:#ff5c5c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, rgba(79,124,255,.18), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(124,92,255,.15), transparent 55%),
+      var(--bg);
+    color:var(--text); min-height:100vh; line-height:1.55;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+  a{color:var(--accent)}
+
+  /* AUTH */
+  .auth{max-width:400px;margin:8vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 30px}
+  .auth .logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;margin-bottom:18px;box-shadow:0 8px 22px rgba(79,124,255,.35)}
+  .auth h1{font-size:22px;letter-spacing:-.4px}
+  .auth p{color:var(--muted);font-size:13.5px;margin:6px 0 22px}
+  .auth input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:14px;margin-bottom:12px;outline:none}
+  .auth input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,.15)}
+  .auth-switch{text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
+  .auth-switch b{color:var(--accent);cursor:pointer}
+  .auth-brand{text-align:center;font-size:11.5px;color:var(--muted);margin-top:20px;letter-spacing:.4px}
+  .err{display:none;background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.4);color:#ffb3b3;padding:9px 13px;border-radius:9px;font-size:12.5px;margin-bottom:12px}
+  .err.show{display:block}
+
+  /* HEADER */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:12px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;box-shadow:0 6px 18px rgba(79,124,255,.35)}
+  .brand h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
+  .brand small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+  .quota{background:var(--card);border:1px solid var(--line);padding:9px 15px;border-radius:999px;font-size:13px;display:flex;align-items:center;gap:8px}
+  .quota b{color:var(--accent);font-size:15px}
+  .quota .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+  .logout{background:none;border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:.15s}
+  .logout:hover{color:var(--red);border-color:var(--red)}
+
+  /* HERO & TABS */
+  .hero{margin:26px 0 20px}
+  .hero h2{font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:-.8px;line-height:1.15}
+  .hero h2 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);margin-top:8px;font-size:15px;max-width:640px}
+
+  .tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+  .tab{padding:11px 18px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;transition:.15s}
+  .tab.on{color:var(--text);border-bottom-color:var(--accent)}
+
+  .view{display:none}
+  .view.on{display:block}
+
+  /* GRID & CARDS */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card h3{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700;margin-bottom:16px}
+
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text)}
+  input[type=text],input[type=password],input[type=email],textarea,select{
+    width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:11px 13px;font-size:14px;font-family:inherit;outline:none;transition:.15s;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,.15)}
+  textarea{resize:vertical;min-height:74px}
+  .field{margin-bottom:15px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.row2{grid-template-columns:1fr}}
+
+  .platforms{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:8px;background:var(--card2);border:1.5px solid var(--line);padding:9px 14px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;transition:.15s;user-select:none}
+  .chip.on{border-color:var(--accent);background:rgba(79,124,255,.12)}
+  .chip .ico{font-size:16px}
+  .chip.ig.on{border-color:var(--pink);background:rgba(255,92,138,.12)}
+  .chip.tt.on{border-color:var(--cyan);background:rgba(34,193,220,.12)}
+  .chip.fb.on{border-color:var(--accent);background:rgba(79,124,255,.12)}
+
+  .btn{width:100%;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;transition:.15s;letter-spacing:.2px}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(79,124,255,.4)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+  .btn.ghost:hover{box-shadow:none;border-color:var(--accent)}
+
+  /* RESULT */
+  .variants{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+  .variant{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .variant .v-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .variant .v-label{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  .v-label.v1{color:var(--accent)} .v-label.v2{color:var(--pink)} .v-label.v3{color:var(--cyan)}
+  .variant .v-text{white-space:pre-wrap;font-size:14px;margin-bottom:10px}
+  .tag-row{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{background:rgba(79,124,255,.1);border:1px solid rgba(79,124,255,.3);color:#a9c0ff;padding:4px 10px;border-radius:999px;font-size:11.5px}
+  .copy-mini{background:none;border:1px solid var(--line);color:var(--muted);padding:5px 11px;border-radius:8px;font-size:11.5px;cursor:pointer;transition:.15s}
+  .copy-mini:hover{color:var(--accent);border-color:var(--accent)}
+
+  .skeleton{display:flex;flex-direction:column;gap:10px}
+  .sk{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--card2),var(--line),var(--card2));background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  .source-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .source-badge.ai{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.4);color:#7ee2a8}
+  .source-badge.local{background:rgba(245,176,65,.1);border:1px solid rgba(245,176,65,.35);color:#ffd58a}
+
+  .mock-note{margin-top:14px;background:rgba(245,176,65,.08);border:1px solid rgba(245,176,65,.3);color:#ffd58a;padding:10px 14px;border-radius:10px;font-size:12.5px}
+
+  /* HISTORY */
+  .hist-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+  .hist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+  .hist-produk{font-weight:700;font-size:14.5px}
+  .hist-time{color:var(--muted);font-size:11.5px}
+  .hist-text{white-space:pre-wrap;font-size:13.5px;color:var(--muted);max-height:72px;overflow:hidden;margin-bottom:8px}
+  .hist-actions{display:flex;gap:8px}
+  .mini-btn{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer}
+  .mini-btn.danger{color:var(--red)}
+  .mini-btn:hover{border-color:var(--accent)}
+  .empty{color:var(--muted);text-align:center;padding:40px 10px;font-size:14px}
+
+  /* SETTINGS */
+  .status-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:16px}
+  .status-row.on{background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.3);color:#7ee2a8}
+  .status-row.off{background:rgba(245,176,65,.08);border:1px solid rgba(245,176,65,.3);color:#ffd58a}
+  .status-row .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+  .info-box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12.5px;color:var(--muted);margin-bottom:16px}
+  .info-box b{color:var(--text)}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+  footer b{color:var(--text)}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#04210f;font-weight:700;padding:12px 22px;border-radius:999px;font-size:14px;transition:.3s;opacity:0;pointer-events:none;z-index:50}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN / REGISTER ============ -->
+<div class="wrap" id="authView" style="display:none">
+  <div class="auth">
+    <div class="logo">A</div>
+    <h1 id="authTitle">Selamat datang 👋</h1>
+    <p id="authSub">Masuk untuk mulai membuat caption jualanmu.</p>
+    <div class="err" id="authErr"></div>
+    <input type="email" id="email" placeholder="Email" autocomplete="email">
+    <input type="password" id="pass" placeholder="Password (min. 6 karakter)" autocomplete="current-password">
+    <input type="text" id="nama" placeholder="Nama kamu (untuk daftar)" style="display:none">
+    <button class="btn" id="authBtn">Masuk</button>
+    <div class="auth-switch" id="authSwitch">
+      Belum punya akun? <b id="switchBtn">Daftar gratis</b>
+    </div>
+    <div class="auth-brand">Caption AI · by <b>Akbar AI Lab</b></div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="wrap" id="appView" style="display:none">
+  <header>
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>Caption AI <small>by Akbar AI Lab · Generator Caption Media Sosial UMKM</small></h1>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="quota"><span class="dot"></span> Kuota: <b id="kuota">100</b></div>
+      <button class="logout" id="logoutBtn">Keluar</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h2>Bikin <span>caption jualan</span> yang bikin orang berhenti scroll.</h2>
+    <p>Isi info produkmu, pilih platform, dapatkan 3 variasi caption siap posting untuk Instagram, TikTok, dan Facebook.</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-tab="gen">✨ Generator</div>
+    <div class="tab" data-tab="hist">🕘 Riwayat</div>
+    <div class="tab" data-tab="set">⚙️ Pengaturan</div>
+  </div>
+
+  <!-- GENERATOR -->
+  <div class="view on" id="view-gen">
+    <div class="grid">
+      <div class="card">
+        <h3>1 · Info Konten</h3>
+        <div class="field">
+          <label>Nama produk / jasa *</label>
+          <input type="text" id="produk" placeholder="Contoh: Jasa desain logo untuk UMKM">
+        </div>
+        <div class="field">
+          <label>Keunggulan utama (pisahkan dengan koma)</label>
+          <input type="text" id="keunggulan" placeholder="Pengerjaan cepat, revisi unlimited, desain original">
+        </div>
+        <div class="field">
+          <label>Target pelanggan</label>
+          <input type="text" id="target" placeholder="Contoh: Pemilik usaha baru &amp; UMKM">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Gaya bahasa</label>
+            <select id="tone">
+              <option value="santai">Santai / friendly</option>
+              <option value="profesional">Profesional</option>
+              <option value="persuasif">Persuasif / urgensi</option>
+              <option value="edukatif">Edukatif</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Panjang caption</label>
+            <select id="panjang">
+              <option value="pendek">Pendek (1–2 kalimat)</option>
+              <option value="sedang" selected>Sedang (3–4 kalimat)</option>
+              <option value="panjang">Panjang (paragraf lengkap)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Platform</label>
+          <div class="platforms">
+            <div class="chip ig on" data-p="ig"><span class="ico">📸</span> Instagram</div>
+            <div class="chip tt on" data-p="tt"><span class="ico">🎵</span> TikTok</div>
+            <div class="chip fb on" data-p="fb"><span class="ico">👍</span> Facebook</div>
+          </div>
+        </div>
+        <div class="err" id="formErr"></div>
+        <button class="btn" id="genBtn">✨ Buat 3 Caption</button>
+        <div class="mock-note" id="modeNote">Mode: generator lokal (tanpa API key). Hasil tetap bisa dipakai.</div>
+      </div>
+
+      <div class="card">
+        <h3>2 · Hasil Caption</h3>
+        <div id="out">
+          <span style="color:var(--muted)">Hasil caption akan muncul di sini setelah kamu menekan <b>Buat Caption</b>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="view" id="view-hist">
+    <div class="card">
+      <h3>Riwayat Caption</h3>
+      <div id="histList"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="view" id="view-set">
+    <div class="card">
+      <h3>Pengaturan</h3>
+
+      <div class="status-row off" id="statusRow">
+        <span class="dot"></span>
+        <span id="statusText">Mode lokal — tanpa server.</span>
+      </div>
+
+      <div class="info-box">
+        <b>Status koneksi:</b> <span id="connStatus">memeriksa...</span><br>
+        <b>Akun:</b> <span id="accEmail">-</span><br>
+        <b>Paket:</b> <span id="accPaket">-</span>
+      </div>
+
+      <div class="field">
+        <label>API Key OpenAI (opsional, hanya untuk mode lokal)</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-...">
+        <p style="color:var(--muted);font-size:12px;margin-top:6px">
+          💡 Kosongkan untuk memakai generator lokal. Isi untuk memakai AI beneran.
+          Key disimpan di browser ini saja.
+        </p>
+      </div>
+
+      <button class="btn" id="saveKeyBtn">💾 Simpan API Key</button>
+      <button class="btn ghost" id="clearKeyBtn" style="margin-top:10px">🗑 Hapus API Key</button>
+
+      <div class="mock-note" style="margin-top:18px">
+        ⚠️ <b>Penting:</b> API key yang disimpan di browser bisa dilihat pengguna lain di perangkat yang sama.
+        Untuk produk yang dijual massal, gunakan mode Cloudflare Worker (key aman di server).
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>Caption AI</b> — produk digital oleh <b>Akbar AI Lab</b><br>
+    © 2026 Akbar AI Lab. Semua hak dilindungi.
+  </footer>
+</div>
+
+<div class="toast" id="toast">Tersalin!</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ============================================================
+  // KONFIG — GANTI API_BASE SETELAH WORKER DI-DEPLOY
+  // Kosongkan ('') untuk mode lokal penuh (tanpa server)
+  // ============================================================
+  const API_BASE = ''; // contoh: 'https://caption-ai-api.akbaraailab.workers.dev'
+
+  const CONFIG = {
+    API_KEY_STORAGE: 'akbarlab_api_key',
+    TOKEN_STORAGE: 'akbarlab_token',
+    USER_STORAGE: 'akbarlab_user',
+    HISTORY_STORAGE: 'akbarlab_history',
+    OPENAI_MODEL: 'gpt-4o-mini'
+  };
+
+  // ============ UTIL ============
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const LS = {
+    get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+    del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  };
+  const online = () => !!API_BASE;
+
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 1600);
+  }
+  function copyText(text, cb){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(cb).catch(()=>fallbackCopy(text, cb));
+    } else { fallbackCopy(text, cb); }
+  }
+  function fallbackCopy(text, cb){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); cb(); }catch(e){ toast('Gagal menyalin'); }
+    document.body.removeChild(ta);
+  }
+
+  // ============ API CLIENT ============
+  async function apiCall(path, method = 'GET', body = null){
+    const token = LS.get(CONFIG.TOKEN_STORAGE);
+    const headers = { 'Content-Type': 'application/json' };
+    if(token) headers['Authorization'] = 'Bearer ' + token;
+
+    const res = await fetch(API_BASE + path, {
+      method, headers, body: body ? JSON.stringify(body) : null
+    });
+    let data;
+    try{ data = await res.json(); }catch(e){ throw new Error('Respons server tidak valid'); }
+    if(!res.ok) throw new Error(data.error || 'Request gagal (' + res.status + ')');
+    return data;
+  }
+
+  // ============ GENERATOR LOKAL (FALLBACK) ============
+  function generateLocal(params){
+    const { produk, keunggulan, target, tone, panjang } = params;
+    const keung = (keunggulan||'').split(',').map(k=>k.trim()).filter(Boolean).slice(0,3);
+
+    const hooks = {
+      santai:   ['Gak perlu pusing mikirin', 'Serius deh, ini solusi paling simpel buat', 'Buat yang mau gampang:'],
+      profesional: ['Dalam dunia bisnis yang kompetitif,', 'Hadir untuk membantu Anda:', 'Solusi terpercaya untuk'],
+      persuasif: ['Jangan tunggu pesaing duluan —', 'Hari ini atau tidak sama sekali:', 'Kesempatan ini gak datang dua kali:'],
+      edukatif: ['Tahukah kamu?', 'Fakta singkat:', 'Satu hal yang sering bikin rugi:']
+    };
+    const cta = {
+      santai:   ['Langsung chat ya!', 'Klik link di bio buat mulai!', 'DM aja, gak usah sungkan 😊'],
+      profesional: ['Hubungi kami untuk konsultasi gratis.', 'Kunjungi link di bio.', 'Jadwalkan diskusi hari ini.'],
+      persuasif: ['Slot terbatas — pesan sekarang!', 'Kuota promo hari ini aja!', 'Ambil langkah pertama sekarang.'],
+      edukatif: ['Simpan postingan ini biar gak lupa!', 'Bagikan ke teman yang butuh.', 'Follow untuk tips lainnya.']
+    };
+    const emoji = ['✨','🚀','🔥','💡','📈','💼','🤝','🎯'];
+
+    function build(){
+      const lines = [];
+      lines.push(pick(hooks[tone]) + ' ' + produk.toLowerCase() + ' yang bikin ' + target + ' makin yakin.');
+      lines.push('Keunggulannya? ' + (keung.join(', ') || 'kualitas terjamin') + ' — semua buat kamu yang mau hasil maksimal tanpa ribet.');
+      if(panjang !== 'pendek'){
+        lines.push('Ini bukan cuma soal ' + produk.toLowerCase() + ', tapi soal kepercayaan dan hasil. Dikerjakan teliti, kamu tinggal terima beres.');
+      }
+      if(panjang === 'panjang'){
+        lines.push('Bayangkan: ' + target + ' melihat produkmu, tertarik, dan langsung percaya. Itu yang kita bantu bangun.');
+      }
+      lines.push(pick(cta[tone]) + ' ' + pick(emoji));
+      return lines.join('\n\n');
+    }
+    return { variants: [build(), build(), build()], source: 'local' };
+  }
+
+  // ============ GENERATOR AI (OPENAI LANGSUNG) ============
+  async function generateOpenAI(params, apiKey){
+    const prompt = `Kamu copywriter UMKM Indonesia. Buat 3 variasi caption ${params.tone} (${params.panjang}) untuk produk "${params.produk}".
+Keunggulan: ${params.keunggulan || '-'}
+Target: ${params.target}
+Platform: ${params.platforms.join(', ')}
+Format jawaban JSON persis: {"variants":["caption1","caption2","caption3"]}`;
+
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+      body: JSON.stringify({
+        model: CONFIG.OPENAI_MODEL,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.8,
+        response_format: { type: 'json_object' }
+      })
+    });
+    if(!res.ok) throw new Error('OpenAI error: ' + res.status);
+    const data = await res.json();
+    const parsed = JSON.parse(data.choices[0].message.content);
+    return { variants: parsed.variants, source: 'openai' };
+  }
+
+  // ============ ORKESTRATOR ============
+  async function generate(params){
+    if(online()){
+      try{
+        const data = await apiCall('/api/generate', 'POST', params);
+        return { variants: data.variants, source: data.source, kuota: data.kuota };
+      }catch(e){
+        console.warn('Server gagal, fallback:', e.message);
+        if(e.message.includes('Kuota habis')) throw e;
+      }
+    }
+    const apiKey = LS.get(CONFIG.API_KEY_STORAGE) || '';
+    if(apiKey){
+      try{ return await generateOpenAI(params, apiKey); }
+      catch(e){ console.warn('OpenAI gagal, fallback:', e.message); }
+    }
+    return generateLocal(params);
+  }
+
+  // ============ AUTH UI ============
+  const authView = $('#authView'), appView = $('#appView');
+  let isRegister = false;
+
+  function setAuthMode(reg){
+    isRegister = reg;
+    $('#authTitle').textContent = reg ? 'Buat akun baru 🚀' : 'Selamat datang 👋';
+    $('#authSub').textContent = reg ? 'Daftar gratis dan mulai bikin caption.' : 'Masuk untuk mulai membuat caption jualanmu.';
+    $('#authBtn').textContent = reg ? 'Daftar' : 'Masuk';
+    $('#nama').style.display = reg ? 'block' : 'none';
+    $('#authSwitch').innerHTML = reg
+      ? 'Sudah punya akun? <b id="switchBtn">Masuk</b>'
+      : 'Belum punya akun? <b id="switchBtn">Daftar gratis</b>';
+    $('#switchBtn').addEventListener('click', ()=>setAuthMode(!isRegister));
+    $('#authErr').classList.remove('show');
+  }
+  $('#switchBtn').addEventListener('click', ()=>setAuthMode(!isRegister));
+
+  function showAuth(){
+    appView.style.display='none'; authView.style.display='block';
+  }
+  function showApp(){
+    authView.style.display='none'; appView.style.display='block';
+    updateModeNote();
+    renderSettings();
+  }
+
+  async function doAuth(){
+    const email = $('#email').value.trim();
+    const password = $('#pass').value.trim();
+    const nama = $('#nama').value.trim();
+    const err = $('#authErr');
+    const btn = $('#authBtn');
+
+    if(!email || !password){
+      err.textContent = 'Email dan password wajib diisi.';
+      err.classList.add('show'); return;
+    }
+    if(isRegister && password.length < 6){
+      err.textContent = 'Password minimal 6 karakter.';
+      err.classList.add('show'); return;
+    }
+
+    btn.disabled = true; btn.textContent = '⏳ Memproses...';
+
+    try{
+      if(online()){
+        const path = isRegister ? '/api/auth/register' : '/api/auth/login';
+        const data = await apiCall(path, 'POST', { email, password, nama });
+        LS.set(CONFIG.TOKEN_STORAGE, data.token);
+        LS.set(CONFIG.USER_STORAGE, data.user);
+        $('#kuota').textContent = data.user.kuota;
+      } else {
+        LS.set(CONFIG.TOKEN_STORAGE, 'local-session');
+        LS.set(CONFIG.USER_STORAGE, { email, nama: nama || email.split('@')[0], kuota: 100, paket: 'lokal' });
+        $('#kuota').textContent = 100;
+      }
+      err.classList.remove('show');
+      showApp();
+    }catch(e){
+      err.textContent = e.message;
+      err.classList.add('show');
+    }finally{
+      btn.disabled = false; btn.textContent = isRegister ? 'Daftar' : 'Masuk';
+    }
+  }
+  $('#authBtn').addEventListener('click', doAuth);
+  $('#pass').addEventListener('keydown', e=>{ if(e.key==='Enter') doAuth(); });
+
+  $('#logoutBtn').addEventListener('click', ()=>{
+    LS.del(CONFIG.TOKEN_STORAGE);
+    LS.del(CONFIG.USER_STORAGE);
+    showAuth();
+  });
+
+  async function checkSession(){
+    const token = LS.get(CONFIG.TOKEN_STORAGE);
+    if(!token){ showAuth(); return; }
+
+    if(online()){
+      try{
+        const data = await apiCall('/api/auth/me');
+        LS.set(CONFIG.USER_STORAGE, data.user);
+        $('#kuota').textContent = data.user.kuota;
+        showApp();
+      }catch(e){
+        LS.del(CONFIG.TOKEN_STORAGE);
+        showAuth();
+      }
+    } else {
+      const user = LS.get(CONFIG.USER_STORAGE);
+      if(user) $('#kuota').textContent = user.kuota ?? 100;
+      showApp();
+    }
+  }
+
+  // ============ TABS ============
+  $$('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      $$('.tab').forEach(x=>x.classList.remove('on'));
+      $$('.view').forEach(x=>x.classList.remove('on'));
+      t.classList.add('on');
+      $('#view-'+t.dataset.tab).classList.add('on');
+      if(t.dataset.tab==='hist') renderHistory();
+      if(t.dataset.tab==='set') renderSettings();
+    });
+  });
+
+  // ============ PLATFORM CHIPS ============
+  const platforms = {ig:true, tt:true, fb:true};
+  $$('.chip').forEach(ch=>{
+    ch.addEventListener('click', ()=>{
+      const p = ch.dataset.p; platforms[p] = !platforms[p];
+      ch.classList.toggle('on', platforms[p]);
+    });
+  });
+
+  // ============ KUOTA LOKAL ============
+  function useKuotaLocal(){
+    const user = LS.get(CONFIG.USER_STORAGE) || {};
+    user.kuota = Math.max(0, (user.kuota ?? 100) - 1);
+    LS.set(CONFIG.USER_STORAGE, user);
+    $('#kuota').textContent = user.kuota;
+  }
+
+  // ============ MODE NOTE ============
+  function updateModeNote(){
+    const note = $('#modeNote');
+    if(!note) return;
+    if(online()){
+      note.textContent = 'Mode: server aktif — kuota & riwayat tersimpan aman.';
+    } else if(LS.get(CONFIG.API_KEY_STORAGE)){
+      note.textContent = 'Mode: AI OpenAI aktif (key tersimpan di browser ini).';
+    } else {
+      note.textContent = 'Mode: generator lokal (tanpa API key). Hasil tetap bisa dipakai.';
+    }
+  }
+
+  // ============ TAGS ============
+  function buildTags(aktif){
+    const base = {
+      ig:['#jualan','#umkm','#promosi','#bisnisindonesia','#kontenkreator','#marketingdigital','#jualanonline','#bisnisonline'],
+      tt:['#fyp','#umkm','#jualan','#bisnisindonesia','#promosi','#tipsbisnis','#videoviral','#tiktokshop'],
+      fb:['#umkm','#jualan','#promosi','#bisnis','#marketing','#usahakecil','#belanjaindonesia']
+    };
+    const tags = []; aktif.forEach(p=>tags.push(...base[p]));
+    return [...new Set(tags)].slice(0,10);
+  }
+
+  // ============ GENERATE ============
+  async function doGenerate(){
+    const produk = $('#produk').value.trim();
+    const err = $('#formErr');
+    if(!produk){ err.textContent='Isi dulu nama produk / jasanya ya.'; err.classList.add('show'); return; }
+    err.classList.remove('show');
+
+    const aktif = Object.keys(platforms).filter(k=>platforms[k]);
+    if(!aktif.length){ err.textContent='Pilih minimal satu platform.'; err.classList.add('show'); return; }
+
+    const params = {
+      produk,
+      keunggulan: $('#keunggulan').value.trim(),
+      target: $('#target').value.trim() || 'pelanggan setia',
+      tone: $('#tone').value,
+      panjang: $('#panjang').value,
+      platforms: aktif
+    };
+
+    const btn = $('#genBtn');
+    btn.disabled = true; btn.textContent = '⏳ Membuat...';
+    $('#out').innerHTML = '<div class="skeleton"><div class="sk"></div><div class="sk" style="width:90%"></div><div class="sk" style="width:75%"></div><div class="sk" style="width:60%"></div></div>';
+
+    try{
+      const result = await generate(params);
+      const tags = buildTags(aktif);
+      renderVariants(result.variants, tags, result.source);
+
+      if(online() && typeof result.kuota === 'number'){
+        $('#kuota').textContent = result.kuota;
+        const u = LS.get(CONFIG.USER_STORAGE) || {}; u.kuota = result.kuota;
+        LS.set(CONFIG.USER_STORAGE, u);
+      } else if(!online()){
+        useKuotaLocal();
+        saveHistoryLocal(produk, result.variants[0], tags);
+      }
+    }catch(e){
+      $('#out').innerHTML = '<div class="err show">' + e.message + '</div>';
+    }finally{
+      btn.disabled = false; btn.textContent = '✨ Buat 3 Caption';
+    }
+  }
+  $('#genBtn').addEventListener('click', doGenerate);
+
+  function renderVariants(variants, tags, source){
+    const labels = ['Versi A · Fokus Benefit','Versi B · Fokus Cerita','Versi C · Fokus Urgensi'];
+    const cls = ['v1','v2','v3'];
+    const badge = source === 'local'
+      ? '<span class="source-badge local">⚡ Generator lokal</span>'
+      : '<span class="source-badge ai">🤖 AI aktif</span>';
+
+    const html = badge + '<div class="variants">' + variants.map((text,i)=>`
+      <div class="variant">
+        <div class="v-head">
+          <span class="v-label ${cls[i]||'v1'}">${labels[i]||('Versi '+(i+1))}</span>
+          <button class="copy-mini" data-copy="${i}">📋 Salin</button>
+        </div>
+        <div class="v-text">${text.replace(/\n/g,'<br>')}</div>
+        <div class="tag-row">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>`).join('') + '</div>';
+    $('#out').innerHTML = html;
+
+    $$('.copy-mini').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const i = +b.dataset.copy;
+        copyText(variants[i] + '\n\n' + tags.join(' '), ()=>toast('Tersalin!'));
+      });
+    });
+  }
+
+  // ============ HISTORY ============
+  function saveHistoryLocal(produk, text, tags){
+    const hist = LS.get(CONFIG.HISTORY_STORAGE) || [];
+    hist.unshift({ id: Date.now(), produk, caption: text, tags, created_at: Math.floor(Date.now()/1000) });
+    LS.set(CONFIG.HISTORY_STORAGE, hist.slice(0,20));
+  }
+
+  async function renderHistory(){
+    const el = $('#histList');
+    el.innerHTML = '<div class="empty">Memuat...</div>';
+
+    let items = [];
+    try{
+      if(online()){
+        const data = await apiCall('/api/history');
+        items = data.history || [];
+      } else {
+        items = LS.get(CONFIG.HISTORY_STORAGE) || [];
+      }
+    }catch(e){
+      el.innerHTML = '<div class="err show">' + e.message + '</div>';
+      return;
+    }
+
+    if(!items.length){
+      el.innerHTML = '<div class="empty">Belum ada riwayat. Buat caption pertamamu dulu ya! ✨</div>';
+      return;
+    }
+
+    el.innerHTML = items.map(h=>`
+      <div class="hist-item">
+        <div class="hist-top">
+          <span class="hist-produk">${h.produk}</span>
+          <span class="hist-time">${new Date(h.created_at * 1000).toLocaleString('id-ID')}</span>
+        </div>
+        <div class="hist-text">${h.caption.replace(/\n/g,' ')}</div>
+        <div class="hist-actions">
+          <button class="mini-btn" data-copyh="${h.id}">📋 Salin</button>
+          <button class="mini-btn danger" data-del="${h.id}">🗑 Hapus</button>
+        </div>
+      </div>`).join('');
+
+    $$('[data-copyh]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const h = items.find(x=>String(x.id)===String(b.dataset.copyh));
+        if(h) copyText(h.caption, ()=>toast('Tersalin!'));
+      });
+    });
+    $$('[data-del]').forEach(b=>{
+      b.addEventListener('click', async ()=>{
+        if(online()){
+          try{ await apiCall('/api/history/' + b.dataset.del, 'DELETE'); }
+          catch(e){ toast(e.message); return; }
+        } else {
+          const hist = (LS.get(CONFIG.HISTORY_STORAGE) || []).filter(x=>String(x.id)!==String(b.dataset.del));
+          LS.set(CONFIG.HISTORY_STORAGE, hist);
+        }
+        renderHistory();
+      });
+    });
+  }
+
+  // ============ SETTINGS ============
+  function renderSettings(){
+    const key = LS.get(CONFIG.API_KEY_STORAGE) || '';
+    const user = LS.get(CONFIG.USER_STORAGE) || {};
+    const row = $('#statusRow'), txt = $('#statusText');
+
+    if(online()){
+      row.className = 'status-row on';
+      txt.textContent = 'Server aktif — kuota & riwayat tersimpan aman.';
+      $('#connStatus').textContent = 'Terhubung ke server (' + API_BASE + ')';
+    } else if(key){
+      row.className = 'status-row on';
+      txt.textContent = 'AI OpenAI aktif — key tersimpan di browser ini.';
+      $('#connStatus').textContent = 'Mode lokal + AI (tanpa server)';
+    } else {
+      row.className = 'status-row off';
+      txt.textContent = 'Generator lokal aktif — tanpa biaya API.';
+      $('#connStatus').textContent = 'Mode lokal (tanpa server)';
+    }
+
+    $('#accEmail').textContent = user.email || '-';
+    $('#accPaket').textContent = user.paket || '-';
+    $('#apiKeyInput').value = key;
+  }
+
+  $('#saveKeyBtn').addEventListener('click', ()=>{
+    const key = $('#apiKeyInput').value.trim();
+    LS.set(CONFIG.API_KEY_STORAGE, key);
+    renderSettings(); updateModeNote();
+    toast(key ? 'API key tersimpan!' : 'API key kosong — pakai generator lokal.');
+  });
+  $('#clearKeyBtn').addEventListener('click', ()=>{
+    LS.del(CONFIG.API_KEY_STORAGE);
+    $('#apiKeyInput').value = '';
+    renderSettings(); updateModeNote();
+    toast('API key dihapus.');
+  });
+
+  // ============ INIT ============
+  setAuthMode(false);
+  checkSession();
+})();
+</script>
+</body>
+</html>
